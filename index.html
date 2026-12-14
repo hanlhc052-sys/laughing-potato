@@ -1,182 +1,398 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2026 보홀 프리미엄 가족 여행</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버블냥 — 츄르 모으기 버블 게임</title>
+<meta name="description" content="고양이가 버블로 유령을 가두고, 버블을 터뜨려 쥐로 만든 뒤 쥐를 잡아 츄르를 모으는 게임">
 <style>
-body {
-    margin:0;
-    font-family: 'Segoe UI', sans-serif;
-    background:#f4f8fc;
-    color:#333;
-}
-header {
-    background: linear-gradient(rgba(0,0,50,0.6), rgba(0,0,80,0.6)),
-    url('https://gttp.images.tshiftcdn.com/227973/x/0/best-bohol-island-travel-guide-everything-you-need-to-know-12.jpg');
-    background-size:cover;
-    background-position:center;
-    color:white;
-    padding:120px 20px;
-    text-align:center;
-}
-header h1 {
-    font-size:48px;
-    margin:0;
-}
-section {
-    padding:60px 10%;
-}
-h2 {
-    color:#0d47a1;
-    margin-bottom:20px;
-}
-.card {
-    background:white;
-    padding:30px;
-    margin-bottom:30px;
-    border-radius:10px;
-    box-shadow:0 6px 18px rgba(0,0,0,0.08);
-}
-.image-grid {
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-    gap:15px;
-}
-.image-grid img {
-    width:100%;
-    border-radius:8px;
-}
-table {
-    width:100%;
-    border-collapse:collapse;
-}
-table th, table td {
-    border:1px solid #ddd;
-    padding:10px;
-    text-align:left;
-}
-table th {
-    background:#1565c0;
-    color:white;
-}
-footer {
-    background:#0d47a1;
-    color:white;
-    text-align:center;
-    padding:30px;
-}
-.video-container {
-    position:relative;
-    padding-bottom:56.25%;
-    height:0;
-}
-.video-container iframe {
-    position:absolute;
-    top:0;
-    left:0;
-    width:100%;
-    height:100%;
-}
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; justify-content: center;
+    background: #14102a; color: #fff7ef;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    padding: 24px 16px 48px;
+  }
+  .wrap { width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  h1 { margin: 0; font-size: 34px; font-weight: 900; letter-spacing: -1px; color: #ff7a9c; text-align: center; }
+  .hud {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    background: #241b3d; border-radius: 18px; padding: 12px 20px; font-weight: 800; font-size: 18px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.35);
+  }
+  canvas {
+    width: 100%; max-width: 640px; display: block;
+    border: 4px solid #ff7a9c; border-radius: 18px; background: #1b1530;
+    touch-action: none;
+  }
+  .pad { width: 100%; display: flex; justify-content: space-between; gap: 8px; user-select: none; -webkit-user-select: none; }
+  .pad .grp { display: flex; gap: 8px; }
+  .pad button {
+    width: 64px; height: 64px; border: 0; border-radius: 50%; font-size: 22px; font-weight: 800;
+    color: #fff7ef; background: #3a2a35; cursor: pointer; touch-action: none;
+  }
+  .pad button:active { transform: scale(.94); }
+  .pad .jump { background: #2bb3a3; }
+  .pad .shoot { background: #ff7a9c; }
+  .help { margin: 0; text-align: center; font-size: 13px; line-height: 1.6; color: #b9aecb; }
+  @media (min-width: 768px) { .pad { display: none; } }
 </style>
 </head>
-
 <body>
-
-<header>
-    <h1>2026 필리핀 보홀 프리미엄 가족 여행</h1>
-    <p>럭셔리 리조트 · 에메랄드 바다 · 완벽한 힐링</p>
-</header>
-
-<section>
-<h2>📍 보홀 최신 명소</h2>
-<div class="image-grid">
-<img src="https://res.klook.com/image/upload/fl_lossy.progressive,w_1200,h_630,c_fill,q_85/v1609844150/blog/pmaideak0w7xbmtgnpc6.jpg">
-<img src="https://gttp.images.tshiftcdn.com/224155/x/0/best-bohol-island-travel-guide-everything-you-need-to-know-27.jpg">
-<img src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/53/ef/1f/aerial-view.jpg">
-<img src="https://cebutrip.net/files/7548b4700d57025bc7de7b41d6c8f78b.jpg">
+<div class="wrap">
+  <h1>버블냥 🫧</h1>
+  <div class="hud">
+    <span id="churu">🍡 츄르 0</span>
+    <span id="stage">스테이지 1</span>
+    <span id="lives">❤️❤️❤️</span>
+  </div>
+  <canvas id="game" width="640" height="480" aria-label="게임 화면"></canvas>
+  <div class="pad">
+    <div class="grp">
+      <button data-key="ArrowLeft" aria-label="왼쪽">◀</button>
+      <button data-key="ArrowRight" aria-label="오른쪽">▶</button>
+    </div>
+    <div class="grp">
+      <button class="jump" data-key="ArrowUp" aria-label="점프">점프</button>
+      <button class="shoot" data-key="KeyZ" aria-label="버블">버블</button>
+    </div>
+  </div>
+  <p class="help">← → 이동 · ↑ 점프 · Z/스페이스 버블 발사 — 버블에 갇힌 유령을 터뜨리면 쥐로 변해요. 쥐를 잡아 츄르를 모으세요!</p>
 </div>
-<p>
-✔ 초콜릿 힐<br>
-✔ 알로나 비치<br>
-✔ 로복 리버 크루즈<br>
-✔ 타르시어 보호구역
-</p>
-</section>
 
-<section>
-<h2>🏨 최고급 숙박 추천</h2>
-<div class="card">
-<strong>Henann Resort Alona Beach</strong><br>
-비치 프론트 럭셔리 리조트, 인피니티 풀, 가족 객실 완비
-</div>
-<div class="card">
-<strong>Modala Beach Resort</strong><br>
-최신 시설과 프라이빗 해변, 가족 여행 최적화
-</div>
-<div class="card">
-<strong>South Palms Resort Panglao</strong><br>
-전용 화이트 비치와 키즈 친화형 리조트
-</div>
-</section>
+<script>
+(function () {
+  "use strict";
 
-<section>
-<h2>🏄 추천 액티비티</h2>
-<ul>
-<li>섬 호핑 & 스노클링</li>
-<li>돌핀 와칭</li>
-<li>ATV 초콜릿 힐 투어</li>
-<li>반딧불이 야간 투어</li>
-<li>로복 리버 런치 크루즈</li>
-</ul>
-</section>
+  var T = 32, COLS = 20, ROWS = 15, W = COLS * T, H = ROWS * T;
 
-<section>
-<h2>🗓 4인 가족 6박 7일 일정</h2>
-<table>
-<tr><th>Day</th><th>일정</th></tr>
-<tr><td>1</td><td>인천 출발 → 보홀 도착</td></tr>
-<tr><td>2</td><td>알로나 비치 자유시간</td></tr>
-<tr><td>3</td><td>초콜릿 힐 & 타르시어 투어</td></tr>
-<tr><td>4</td><td>로복 리버 크루즈</td></tr>
-<tr><td>5</td><td>섬 호핑 & 돌핀 와칭</td></tr>
-<tr><td>6</td><td>리조트 휴식 & 마사지</td></tr>
-<tr><td>7</td><td>귀국</td></tr>
-</table>
-</section>
+  var LEVELS = [
+    ["####################","#..................#","#..................#","#..................#","#....##########....#","#..................#","#..................#","#..######..######..#","#..................#","#..................#","#....##########....#","#..................#","#..................#","#..................#","####################"],
+    ["####################","#..................#","#..................#","#.#####......#####.#","#..................#","#..................#","#......######......#","#..................#","#.####........####.#","#..................#","#..................#","#....###....###....#","#..................#","#..................#","####################"],
+    ["####################","#..................#","#..................#","#..####......####..#","#..................#","#.......####.......#","#..................#","#.###..........###.#","#..................#","#......######......#","#..................#","#.##....####....##.#","#..................#","#..................#","####################"]
+  ];
 
-<section>
-<h2>💰 예상 여행 경비 (4인)</h2>
-<table>
-<tr><th>항목</th><th>예상 비용 (원)</th></tr>
-<tr><td>항공권</td><td>250만원 ~ 350만원</td></tr>
-<tr><td>숙소 (6박)</td><td>150만원 ~ 300만원</td></tr>
-<tr><td>식사</td><td>50만원</td></tr>
-<tr><td>투어/액티비티</td><td>80만원</td></tr>
-<tr><td>총 예상</td><td><strong>530만원 ~ 800만원</strong></td></tr>
-</table>
-</section>
+  function solid(lv, cx, r) { return r > 0 && r < ROWS && !!lv[r] && lv[r][cx] === "#"; }
 
-<section>
-<h2>🚗 이동 경로 안내</h2>
-<p>
-광명시 → 인천공항 (리무진/공항철도 약 1시간)<br>
-인천공항 → 세부/마닐라 경유 → 보홀 팡라오 국제공항<br>
-보홀 공항 → 호텔 픽업 서비스 (15~30분)
-</p>
-</section>
+  function physics(e, lv) {
+    e.vy = Math.min(e.vy + 0.45, 8);
+    e.x += e.vx;
+    if (e.x < T) e.x = T;
+    if (e.x + e.w > W - T) e.x = W - T - e.w;
+    var prevBottom = e.y + e.h;
+    e.y += e.vy;
+    e.ground = false;
+    if (e.vy >= 0) {
+      var row = Math.floor((e.y + e.h) / T);
+      if (row * T >= prevBottom - 1 || (e.y + e.h) % T < 1) {
+        for (var cx = Math.floor((e.x + 2) / T); cx <= Math.floor((e.x + e.w - 2) / T); cx++) {
+          if (solid(lv, cx, row) && row * T >= prevBottom - 1) { e.y = row * T - e.h; e.vy = 0; e.ground = true; break; }
+        }
+      }
+    }
+    if (e.y > H) e.y = -e.h;
+  }
 
-<section>
-<h2>🎥 보홀 여행 영상</h2>
-<div class="video-container">
-<iframe src="https://www.youtube.com/embed/b21dop5JnxQ" frameborder="0" allowfullscreen></iframe>
-</div>
-</section>
+  function hit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 
-<footer>
-© 2026 Bohol Premium Travel | 가족 맞춤형 럭셔리 휴양
-</footer>
+  // Original character: white cat with an orange patch and teal scarf
+  function drawCat(c, x, y, face, blink) {
+    c.save(); c.translate(x + 14, y + 14); c.scale(face, 1);
+    c.fillStyle = "#fff7ef"; c.strokeStyle = "#3a2a35"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-12, -6); c.lineTo(-10, -16); c.lineTo(-3, -10); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(12, -6); c.lineTo(10, -16); c.lineTo(3, -10); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(0, 0, 14, 12, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = "#f59e4b"; c.beginPath(); c.ellipse(-6, -6, 5, 4, -0.4, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#2bb3a3"; c.fillRect(-10, 9, 20, 4);
+    c.fillStyle = "#3a2a35";
+    if (blink) { c.fillRect(2, -2, 5, 1.5); c.fillRect(-6, -2, 4, 1.5); }
+    else { c.beginPath(); c.arc(4, -1, 2.2, 0, 7); c.arc(-4, -1, 2.2, 0, 7); c.fill(); }
+    c.fillStyle = "#ff7a9c"; c.beginPath(); c.arc(0, 3, 1.6, 0, 7); c.fill();
+    c.strokeStyle = "#3a2a35"; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(8, 2); c.lineTo(15, 0); c.moveTo(8, 4); c.lineTo(15, 5); c.stroke();
+    c.restore();
+  }
 
+  function drawEnemy(c, e, t) {
+    c.save(); c.translate(e.x + 13, e.y + 13);
+    c.fillStyle = e.angry ? "#e5484d" : "#8b5cf6";
+    c.beginPath(); c.arc(0, -2, 12, Math.PI, 0); c.lineTo(12, 12);
+    for (var i = 0; i < 4; i++) c.lineTo(12 - (i + 0.5) * 6, 12 - ((i + Math.floor(t / 8)) % 2) * 4);
+    c.lineTo(-12, 12); c.closePath(); c.fill();
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(-4 + e.dir * 2, -3, 3.5, 0, 7); c.arc(5 + e.dir * 2, -3, 3.5, 0, 7); c.fill();
+    c.fillStyle = "#111"; c.beginPath(); c.arc(-4 + e.dir * 3, -3, 1.6, 0, 7); c.arc(5 + e.dir * 3, -3, 1.6, 0, 7); c.fill();
+    c.restore();
+  }
+
+  function drawMouse(c, m) {
+    c.save(); c.translate(m.x + 11, m.y + 11); c.scale(m.dir, 1);
+    c.fillStyle = "#a8a29e"; c.beginPath(); c.ellipse(0, 3, 10, 7, 0, 0, 7); c.fill();
+    c.beginPath(); c.arc(7, -3, 4, 0, 7); c.fill();
+    c.fillStyle = "#fda4af"; c.beginPath(); c.arc(6, -6, 2.5, 0, 7); c.fill();
+    c.fillStyle = "#111"; c.fillRect(9, 0, 2, 2);
+    c.strokeStyle = "#a8a29e"; c.lineWidth = 2; c.beginPath(); c.moveTo(-10, 4); c.quadraticCurveTo(-16, -4, -18, 4); c.stroke();
+    c.restore();
+  }
+
+  function drawChuru(c, x, y) {
+    c.save(); c.translate(x, y); c.rotate(-0.4);
+    c.fillStyle = "#facc15"; c.fillRect(-4, -9, 8, 18);
+    c.fillStyle = "#ef4444"; c.fillRect(-4, -9, 8, 4);
+    c.restore();
+  }
+
+  // Original moody minor-key chiptune loop (Web Audio, no external files)
+  function startMusic() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return function () {};
+    var ctx = new AC();
+    var g = ctx.createGain(); g.gain.value = 0.06; g.connect(ctx.destination);
+    var chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [130.8, 164.8, 196], [196, 246.9, 293.7]];
+    var mel = [440, 392, 440, 523, 392, 349, 330, 349, 392, 330, 294, 330, 392, 440, 392, 330];
+    var step = 0;
+    function note(f, t, d, type, v) {
+      var o = ctx.createOscillator(), a = ctx.createGain();
+      o.type = type; o.frequency.value = f;
+      a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(a); a.connect(g); o.start(t); o.stop(t + d);
+    }
+    var id = setInterval(function () {
+      var t = ctx.currentTime + 0.05, ch = chords[Math.floor(step / 8) % 4];
+      note(ch[0] / 2, t, 0.25, "triangle", 0.9);
+      note(ch[step % 3], t, 0.2, "square", 0.25);
+      if (step % 2 === 0) note(mel[(step / 2) % 16], t, 0.35, "sawtooth", 0.2);
+      step++;
+    }, 250);
+    return function () { clearInterval(id); ctx.close(); };
+  }
+
+  var cv = document.getElementById("game");
+  var c = cv.getContext("2d");
+  var elChuru = document.getElementById("churu");
+  var elStage = document.getElementById("stage");
+  var elLives = document.getElementById("lives");
+
+  var keys = {};
+  var shootPressed = false;
+  var s = { churu: 0, lives: 3, level: 0, state: "title" };
+  var lv = LEVELS[0];
+  var p = { x: 64, y: 380, vx: 0, vy: 0, w: 28, h: 28, face: 1, inv: 0, cd: 0, ground: false };
+  var enemies = [], bubbles = [], mice = [], pops = [];
+  var frame = 0, clearT = 0, stopMusic = null;
+
+  function sync() {
+    elChuru.textContent = "🍡 츄르 " + s.churu;
+    elStage.textContent = "스테이지 " + (s.level + 1);
+    elLives.textContent = "❤️".repeat(Math.max(s.lives, 0));
+  }
+
+  function startLevel(n) {
+    lv = LEVELS[n % LEVELS.length];
+    p = { x: 64, y: H - T - 28, vx: 0, vy: 0, w: 28, h: 28, face: p.face, inv: 90, cd: p.cd, ground: false };
+    bubbles = []; mice = []; clearT = 0;
+    enemies = [];
+    for (var i = 0; i < 4 + Math.min(n, 4); i++) {
+      enemies.push({
+        x: 120 + ((i * 97) % 420), y: 40, vx: 0, vy: 0, w: 26, h: 26,
+        dir: i % 2 ? 1 : -1, angry: n >= 4, jumpT: 60 + i * 20
+      });
+    }
+  }
+
+  function begin() {
+    if (!stopMusic) stopMusic = startMusic();
+    s = { churu: 0, lives: 3, level: 0, state: "play" };
+    startLevel(0);
+    sync();
+  }
+
+  function press(code, down) {
+    if (down && !keys[code] && (code === "KeyZ" || code === "Space")) shootPressed = true;
+    keys[code] = down;
+    if (down && (code === "Enter" || code === "Tap") && s.state !== "play") begin();
+  }
+
+  window.addEventListener("keydown", function (e) {
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].indexOf(e.code) >= 0) e.preventDefault();
+    press(e.code, true);
+  });
+  window.addEventListener("keyup", function (e) { press(e.code, false); });
+
+  cv.addEventListener("pointerdown", function () { press("Tap", true); });
+
+  var pads = document.querySelectorAll(".pad button");
+  for (var i = 0; i < pads.length; i++) {
+    (function (btn) {
+      var code = btn.getAttribute("data-key");
+      var on = function (e) { e.preventDefault(); press(code, true); };
+      var off = function (e) { e.preventDefault(); press(code, false); };
+      btn.addEventListener("pointerdown", on);
+      btn.addEventListener("pointerup", off);
+      btn.addEventListener("pointerleave", off);
+      btn.addEventListener("pointercancel", off);
+    })(pads[i]);
+  }
+
+  function update() {
+    frame++;
+    if (s.state !== "play") return;
+
+    p.vx = keys["ArrowLeft"] ? -2.8 : keys["ArrowRight"] ? 2.8 : 0;
+    if (keys["ArrowLeft"]) p.face = -1;
+    if (keys["ArrowRight"]) p.face = 1;
+    if ((keys["ArrowUp"] || keys["KeyX"]) && p.ground) p.vy = -9.2;
+    physics(p, lv);
+    if (p.inv > 0) p.inv--;
+    if (p.cd > 0) p.cd--;
+    if (shootPressed && p.cd === 0) {
+      bubbles.push({ x: p.x + p.face * 20, y: p.y, vx: p.face * 6, vy: 0, w: 28, h: 28, t: 0, shoot: 22 });
+      p.cd = 14;
+    }
+    shootPressed = false;
+
+    for (var ei = 0; ei < enemies.length; ei++) {
+      var e = enemies[ei];
+      e.vx = e.dir * (e.angry ? 2.2 : 1.3);
+      var bx = e.x;
+      physics(e, lv);
+      if (e.x === bx) e.dir *= -1;
+      if (e.ground && --e.jumpT <= 0) {
+        e.jumpT = 80 + Math.random() * 120;
+        if (p.y < e.y - 20 || Math.random() < 0.3) e.vy = -9;
+        if (Math.random() < 0.4) e.dir = p.x > e.x ? 1 : -1;
+      }
+      if (p.inv === 0 && hit(p, e)) {
+        s.lives--; p.inv = 120; p.x = 64; p.y = H - T - 28;
+        if (s.lives <= 0) s.state = "over";
+        sync();
+      }
+    }
+
+    for (var bi = 0; bi < bubbles.length; bi++) {
+      var b = bubbles[bi];
+      b.t++;
+      if (b.shoot > 0) {
+        b.shoot--; b.x += b.vx; b.vx *= 0.93;
+        b.x = Math.max(T, Math.min(W - T - b.w, b.x));
+        for (var ej = 0; ej < enemies.length; ej++) {
+          if (hit(b, enemies[ej])) { b.enemy = enemies[ej]; b.shoot = 0; b.t = 0; break; }
+        }
+        if (b.enemy) {
+          enemies = enemies.filter(function (x) { return x !== b.enemy; });
+        }
+      } else {
+        if (b.y > T + 4) b.y -= 0.7;
+        b.x = Math.max(T, Math.min(W - T - b.w, b.x + Math.sin((frame + b.t) / 20) * 0.4));
+        if (hit(p, b) && b.t > 4) {
+          if (p.vy > 0 && p.y + p.h < b.y + 14 && keys["ArrowUp"]) p.vy = -9;
+          else {
+            b.dead = true;
+            pops.push({ x: b.x + 14, y: b.y + 14, t: 0 });
+            if (b.enemy) mice.push({ x: b.x, y: b.y, vx: 0, vy: -6, w: 22, h: 18, t: 0, dir: Math.random() < 0.5 ? -1 : 1 });
+          }
+        }
+      }
+      if (!b.dead && b.t > (b.enemy ? 600 : 300)) {
+        b.dead = true;
+        if (b.enemy) { b.enemy.x = b.x; b.enemy.y = b.y; b.enemy.angry = true; enemies.push(b.enemy); }
+      }
+    }
+    bubbles = bubbles.filter(function (x) { return !x.dead; });
+
+    for (var mi = 0; mi < mice.length; mi++) {
+      var m = mice[mi];
+      m.t++;
+      m.vx = m.dir * 1.8;
+      var mbx = m.x;
+      physics(m, lv);
+      if (m.x === mbx) m.dir *= -1;
+      if (m.ground && Math.random() < 0.01) m.vy = -7;
+      if (hit(p, m)) {
+        m.dead = true;
+        s.churu += 10 * (s.level + 1);
+        pops.push({ x: m.x + 11, y: m.y, t: -1 });
+        sync();
+      }
+      if (m.t > 540) m.dead = true;
+    }
+    mice = mice.filter(function (x) { return !x.dead; });
+
+    for (var qi = 0; qi < pops.length; qi++) pops[qi].t += pops[qi].t < 0 ? -1 : 1;
+    pops = pops.filter(function (q) { return Math.abs(q.t) < 40; });
+
+    var trapped = bubbles.some(function (x) { return !!x.enemy; });
+    if (enemies.length === 0 && !trapped && mice.length === 0 && ++clearT > 90) {
+      s.level++;
+      if (s.level >= LEVELS.length * 2) s.state = "win"; else startLevel(s.level);
+      sync();
+    }
+  }
+
+  function draw() {
+    c.fillStyle = "#1b1530"; c.fillRect(0, 0, W, H);
+    for (var i = 0; i < 40; i++) {
+      c.fillStyle = "rgba(255,255,255,0.07)";
+      c.fillRect((i * 151) % W, (i * 89 + frame * 0.2) % H, 2, 2);
+    }
+
+    var hue = (s.level * 70 + 320) % 360;
+    for (var r = 0; r < ROWS; r++) {
+      for (var x = 0; x < COLS; x++) {
+        if (!lv[r] || lv[r][x] !== "#") continue;
+        c.fillStyle = "hsl(" + hue + " 70% 62%)"; c.fillRect(x * T, r * T, T, T);
+        c.fillStyle = "hsl(" + hue + " 70% 45%)"; c.fillRect(x * T + 4, r * T + 4, T - 8, T - 8);
+        c.fillStyle = "rgba(255,255,255,0.53)"; c.beginPath(); c.arc(x * T + 16, r * T + 16, 4, 0, 7); c.fill();
+      }
+    }
+
+    for (var ei = 0; ei < enemies.length; ei++) drawEnemy(c, enemies[ei], frame);
+
+    for (var bi = 0; bi < bubbles.length; bi++) {
+      var b = bubbles[bi];
+      var warn = b.t > (b.enemy ? 480 : 240) && frame % 10 < 5;
+      if (b.enemy) drawEnemy(c, { x: b.x + 1, y: b.y + 1, w: 26, h: 26, dir: b.enemy.dir, angry: b.enemy.angry }, 0);
+      c.strokeStyle = warn ? "#ff8fab" : "#7dd3fc";
+      c.lineWidth = 2.5;
+      c.fillStyle = "rgba(125,211,252,0.2)";
+      c.beginPath(); c.arc(b.x + 14, b.y + 14, 15, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = "rgba(255,255,255,0.67)"; c.beginPath(); c.arc(b.x + 8, b.y + 8, 3, 0, 7); c.fill();
+    }
+
+    for (var mi = 0; mi < mice.length; mi++) if (mice[mi].t < 440 || frame % 8 < 4) drawMouse(c, mice[mi]);
+
+    for (var qi = 0; qi < pops.length; qi++) {
+      var q = pops[qi];
+      if (q.t < 0) {
+        c.globalAlpha = 1 + q.t / 40;
+        drawChuru(c, q.x, q.y + q.t);
+        c.fillStyle = "#facc15"; c.font = "bold 14px sans-serif";
+        c.fillText("+" + (10 * (s.level + 1)), q.x + 10, q.y + q.t);
+        c.globalAlpha = 1;
+      } else {
+        c.strokeStyle = "rgba(125,211,252," + (1 - q.t / 40) + ")";
+        c.beginPath(); c.arc(q.x, q.y, 15 + q.t, 0, 7); c.stroke();
+      }
+    }
+
+    if (s.state === "play" && (p.inv === 0 || frame % 8 < 5)) drawCat(c, p.x, p.y, p.face, frame % 180 < 6);
+
+    if (s.state !== "play") {
+      c.fillStyle = "rgba(15,10,30,0.78)"; c.fillRect(0, 0, W, H);
+      c.textAlign = "center"; c.fillStyle = "#fff"; c.font = "bold 44px sans-serif";
+      c.fillText(s.state === "title" ? "버블냥" : s.state === "over" ? "GAME OVER" : "ALL CLEAR!", W / 2, 190);
+      drawCat(c, W / 2 - 14, 220, 1, false);
+      c.font = "18px sans-serif";
+      if (s.state !== "title") c.fillText("획득한 츄르: " + s.churu, W / 2, 290);
+      c.fillStyle = "#facc15"; c.fillText("Enter 또는 화면을 눌러 시작", W / 2, 330);
+      c.textAlign = "left";
+    }
+  }
+
+  function loop() { update(); draw(); requestAnimationFrame(loop); }
+  sync();
+  loop();
+})();
+</script>
 </body>
 </html>
